@@ -1,0 +1,27 @@
+name: Supabase keep-alive
+
+# Supabase pauses free projects after about a week without activity.
+# This reads one product a day so the database is never idle.
+# The URL and publishable key are public (they ship in the browser bundle).
+
+
+on:
+  schedule:
+    - cron: '37 9 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: https://uhmwdogkrehexiihbqga.supabase.co
+      SUPABASE_KEY: sb_publishable_1m6GfVwmctH1LqSlb7UoKg_IuOANvha
+    steps:
+      - name: Read one product
+        run: |
+          curl --fail --silent --show-error --max-time 30 --retry 3 --retry-all-errors \
+            -H "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/products?select=id&limit=1"
